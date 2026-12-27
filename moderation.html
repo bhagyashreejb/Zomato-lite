@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Moderation · Zomato Lite</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">ZL</span><span class="brand-text">Zomato <strong>Lite</strong></span></a>
+      <span class="topbar-tag">Moderation queue</span>
+    </div>
+  </header>
+  <main class="page">
+    <section class="card">
+      <h1 style="font-size:20px;font-weight:750;margin-bottom:6px;">Reports &amp; hidden reviews</h1>
+      <p class="field-hint">Reviews are automatically hidden after 3 reports from different devices. A moderator can restore or hide them here.</p>
+      <div class="toolbar-row" style="margin-top:14px;">
+        <input id="mod-token" type="password" placeholder="Moderator token" style="flex:1;padding:9px 11px;border:1px solid #ddd8d3;border-radius:9px;" />
+        <button type="button" class="btn btn-primary" id="load-queue">Load queue</button>
+      </div>
+      <p class="form-error" id="mod-error" role="alert" hidden></p>
+    </section>
+
+    <section class="card" id="hidden-section" hidden>
+      <h2 style="font-size:16px;font-weight:750;margin-bottom:10px;">Hidden reviews</h2>
+      <div id="hidden-list" class="review-list"></div>
+    </section>
+
+    <section class="card" id="reports-section" hidden>
+      <h2 style="font-size:16px;font-weight:750;margin-bottom:10px;">Logged reports</h2>
+      <div id="reports-list" class="review-list"></div>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="/js/moderation.js"></script>
+</body>
+</html>

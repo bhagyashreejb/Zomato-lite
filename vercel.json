@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "rewrites": [
+    { "source": "/restaurants/:id/summary", "destination": "/api/restaurants/:id/summary" },
+    { "source": "/restaurants/:id/reviews", "destination": "/api/restaurants/:id/reviews" },
+    { "source": "/restaurants/:id", "destination": "/api/restaurants/:id" },
+    { "source": "/reviews/:id/reports", "destination": "/api/reviews/:id/reports" },
+    { "source": "/r/:id", "destination": "/index.html" },
+    { "source": "/moderation", "destination": "/moderation.html" }
+  ],
+  "headers": [
+    {
+      "source": "/css/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }]
+    },
+    {
+      "source": "/js/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }]
+    }
+  ]
+}
