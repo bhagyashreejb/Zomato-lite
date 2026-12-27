@@ -3,6 +3,7 @@
   "framework": null,
   "rewrites": [
     { "source": "/restaurants", "destination": "/index.html" },
+    { "source": "/restaurants/:id/dishes", "destination": "/api/restaurants/:id/dishes" },
     { "source": "/restaurants/:id/summary", "destination": "/api/restaurants/:id/summary" },
     { "source": "/restaurants/:id/reviews", "destination": "/api/restaurants/:id/reviews" },
     { "source": "/restaurants/:id", "destination": "/api/restaurants/:id" },

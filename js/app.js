@@ -8,6 +8,8 @@
     restaurants: [],
     query: '',
     sort: 'name',
+    activeTab: 'browse',
+    dishes: [],
     restaurantId: null,
     summary: null,
     filters: { sort: 'newest', stars: 'all', tag: 'all' },
@@ -330,28 +332,60 @@
     renderSummary(summary);
   }
 
+  // --- tabs & food options -------------------------------------------------
+  function showTab(tab) {
+    state.activeTab = tab;
+    var browse = tab === 'browse';
+    $('tab-browse').classList.toggle('is-active', browse);
+    $('tab-browse').setAttribute('aria-selected', String(browse));
+    $('tab-restaurant').classList.toggle('is-active', !browse);
+    $('tab-restaurant').setAttribute('aria-selected', String(!browse));
+    $('panel-browse').hidden = !browse;
+    $('panel-restaurant').hidden = browse;
+    $('mobile-cta').hidden = browse || !$('form-card').hidden;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function renderDishes(dishes) {
+    state.dishes = dishes || [];
+    $('dishes-card').hidden = !state.dishes.length;
+    $('dish-list').innerHTML = state.dishes.map(function (d) {
+      return '<div class="dish-card">'
+        + '<div class="dish-top"><span class="dish-name">' + escapeHtml(d.name) + '</span>'
+        + '<span class="dish-price">₹' + Number(d.price) + '</span></div>'
+        + '<p class="dish-desc">' + escapeHtml(d.description || '') + '</p>'
+        + '<div class="dish-meta">'
+        + '<span class="veg-mark' + (d.is_veg ? '' : ' nonveg') + '" title="' + (d.is_veg ? 'Vegetarian' : 'Non-vegetarian') + '" aria-label="' + (d.is_veg ? 'Vegetarian' : 'Non-vegetarian') + '"></span>'
+        + '<span class="dish-category">' + escapeHtml(d.category || 'Popular') + '</span>'
+        + '</div></div>';
+    }).join('');
+  }
+
   // --- selection -----------------------------------------------------------
-  async function selectRestaurant(id, scrollToDetails) {
+  async function selectRestaurant(id) {
     state.restaurantId = id;
     state.pendingReportId = null;
     resetForm();
     closeForm();
     renderRestaurantList();
     try {
-      var restaurant = await api('/restaurants/' + id);
+      var [restaurant, dishData] = await Promise.all([
+        api('/restaurants/' + id),
+        api('/restaurants/' + id + '/dishes'),
+      ]);
       $('restaurant-name').textContent = restaurant.name;
       $('restaurant-area').textContent = restaurant.area || '';
+      $('tab-restaurant').textContent = restaurant.name;
+      $('tab-restaurant').disabled = false;
       document.title = restaurant.name + ' · Zomato Lite reviews';
       window.history.replaceState({}, '', '/r/' + id);
+      renderDishes(dishData.dishes || []);
       state.filters = { sort: 'newest', stars: 'all', tag: 'all' };
       syncFilterUI();
       await refreshSummaryAndReviews();
       $('cta-row').hidden = false;
-      $('mobile-cta').hidden = false;
       $('reviews-section').hidden = false;
-      if (scrollToDetails) {
-        $('restaurant-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      showTab('restaurant');
     } catch (err) {
       showError(err.message);
     }
@@ -376,6 +410,7 @@
   }
 
   function openForm() {
+    if (state.activeTab !== 'restaurant' || !state.restaurantId) return;
     $('form-card').hidden = false;
     $('mobile-cta').hidden = true;
     $('display-name').focus();
@@ -383,7 +418,7 @@
 
   function closeForm() {
     $('form-card').hidden = true;
-    $('mobile-cta').hidden = false;
+    $('mobile-cta').hidden = state.activeTab !== 'restaurant';
   }
 
   function resetForm() {
@@ -498,11 +533,21 @@
       renderRestaurantList();
     });
 
+    $('tab-browse').addEventListener('click', function () { showTab('browse'); });
+    $('tab-restaurant').addEventListener('click', function () {
+      if (state.restaurantId) showTab('restaurant');
+    });
+    $('back-to-list').addEventListener('click', function () { showTab('browse'); });
+
     function onSelectCard(e) {
       var card = e.target.closest('.restaurant-card[data-restaurant-id]');
       if (!card) return;
       var id = Number(card.dataset.restaurantId);
-      if (id !== state.restaurantId) selectRestaurant(id, true);
+      if (id !== state.restaurantId || state.activeTab !== 'restaurant') {
+        selectRestaurant(id);
+      } else {
+        showTab('restaurant');
+      }
     }
     $('restaurant-list').addEventListener('click', onSelectCard);
     $('restaurant-list').addEventListener('keydown', function (e) {
@@ -629,11 +674,13 @@
     bindEvents();
     try {
       await loadRestaurantList();
+      $('tab-count').textContent = String(state.restaurants.length);
       var initialId = getInitialRestaurantId();
-      if (!initialId || !state.restaurants.some(function (r) { return r.id === initialId; })) {
-        initialId = state.restaurants.length ? state.restaurants[0].id : null;
+      if (initialId && state.restaurants.some(function (r) { return r.id === initialId; })) {
+        await selectRestaurant(initialId);
+      } else {
+        showTab('browse');
       }
-      if (initialId) await selectRestaurant(initialId, false);
     } catch (err) {
       showError(err.message);
     }

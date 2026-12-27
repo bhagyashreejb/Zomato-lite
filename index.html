@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Zomato Lite · Honest restaurant reviews</title>
-  <meta name="description" content="Browse restaurants and judge one quickly through honest reviews, or add your own in under a minute." />
+  <title>Zomato Lite · Bengaluru restaurant reviews</title>
+  <meta name="description" content="Browse ten well-known Bengaluru restaurants, see their food options and honest reviews, and write your own in under a minute." />
   <meta name="theme-color" content="#e23744" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e23744'/%3E%3Cpath d='M18 20h28v5H18zm0 10h28v5H18zm0 10h18v5H18z' fill='%23fff'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="/css/styles.css?v=3" />
+  <link rel="stylesheet" href="/css/styles.css?v=4" />
 </head>
 <body>
   <header class="topbar">
@@ -16,174 +16,202 @@
         <span class="brand-mark" aria-hidden="true">ZL</span>
         <span class="brand-text">Zomato <strong>Lite</strong></span>
       </a>
-      <nav class="topbar-nav" aria-label="Main navigation">
-        <span class="nav-tab is-active" aria-current="page">Browse restaurants</span>
-      </nav>
       <span class="topbar-tag">Honest reviews, quick decisions</span>
     </div>
   </header>
 
+  <div class="tabs-wrap">
+    <div class="tabs" role="tablist" aria-label="App sections">
+      <button type="button" class="tab is-active" role="tab" id="tab-browse" aria-selected="true" aria-controls="panel-browse">
+        Bengaluru restaurants <span class="tab-badge" id="tab-count">10</span>
+      </button>
+      <button type="button" class="tab" role="tab" id="tab-restaurant" aria-selected="false" aria-controls="panel-restaurant" disabled>
+        Open a restaurant
+      </button>
+    </div>
+  </div>
+
   <main class="page" id="page">
     <div class="status-banner" id="status-banner" role="alert" hidden></div>
 
-    <!-- Restaurant list (top of the single main screen) -->
-    <section class="browse-head" aria-labelledby="browse-title">
-      <p class="eyebrow">EXPLORE</p>
-      <h1 id="browse-title">Browse restaurants</h1>
-      <p class="area">Pick a restaurant to see its rating, what people like and dislike, and recent honest reviews below.</p>
-    </section>
-
-    <section class="browse-controls card" aria-label="Find a restaurant">
-      <div class="browse-control-row">
-        <input id="browse-search" type="search" placeholder="Filter by restaurant name or area…" autocomplete="off" aria-label="Filter restaurants" />
-        <select id="browse-sort" aria-label="Sort restaurants">
-          <option value="name">Name A–Z</option>
-          <option value="rating">Highest rated</option>
-          <option value="reviews">Most reviewed</option>
-        </select>
-      </div>
-      <p class="field-hint" id="browse-count"></p>
-    </section>
-
-    <section id="restaurant-list" class="restaurant-grid" aria-label="Restaurants"></section>
-
-    <div class="section-divider" aria-hidden="true"><span>Selected restaurant</span></div>
-
-    <!-- Selected restaurant details (below the list, same screen) -->
-    <section class="hero card" id="restaurant-card" aria-labelledby="restaurant-name">
-      <div class="hero-top">
-        <div>
-          <p class="hero-eyebrow">RESTAURANT</p>
-          <h2 id="restaurant-name">Loading restaurant…</h2>
-          <p class="hero-area" id="restaurant-area"></p>
-        </div>
-        <button type="button" class="icon-btn hero-share" id="share-btn" title="Copy link to this restaurant" aria-label="Copy link to this restaurant">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
-        </button>
-      </div>
-    </section>
-
-    <section class="card summary" id="summary-card" aria-labelledby="summary-title" hidden>
-      <h2 class="sr-only" id="summary-title">Review summary</h2>
-      <div class="summary-grid">
-        <div class="score-block">
-          <div class="score-badge">
-            <div class="score-line">
-              <span class="score-value" id="avg-rating">–</span>
-              <span class="score-out-of">/ 5</span>
-            </div>
-          </div>
-          <div class="stars-display" id="avg-stars" aria-hidden="true"></div>
-          <p class="review-count" id="review-count-label">Based on 0 reviews</p>
-          <p class="low-sample" id="low-sample" hidden></p>
-        </div>
-        <div class="breakdown" id="star-breakdown" aria-label="Rating breakdown"></div>
+    <!-- TAB 1: List of ten well-known Bengaluru restaurants -->
+    <section id="panel-browse" role="tabpanel" aria-labelledby="tab-browse" class="panel">
+      <div class="browse-head">
+        <p class="eyebrow">EXPLORE BENGALURU</p>
+        <h1>Bengaluru restaurants</h1>
+        <p class="area">Ten well-known places. Pick one to see its food options, honest reviews, and write your own.</p>
       </div>
 
-      <div class="tags-summary" id="tags-summary">
-        <div class="tag-column">
-          <h3><span class="dot dot-like" aria-hidden="true"></span>What people like</h3>
-          <div class="tag-list" id="top-likes"></div>
-        </div>
-        <div class="tag-column">
-          <h3><span class="dot dot-dislike" aria-hidden="true"></span>What people dislike</h3>
-          <div class="tag-list" id="top-dislikes"></div>
-        </div>
-      </div>
-      <p class="summary-note">Tags are picked by reviewers and appear here once 2 or more reviews mention them. No AI summaries.</p>
-    </section>
-
-    <div class="cta-row" id="cta-row" hidden>
-      <button type="button" class="btn btn-primary" id="open-form-btn">Write a review</button>
-      <span class="cta-hint">Takes under a minute · no sign-up</span>
-    </div>
-
-    <section class="card form-card" id="form-card" aria-labelledby="form-title" hidden>
-      <div class="form-head">
-        <h2 id="form-title">Share your experience</h2>
-        <button type="button" class="close-btn" id="close-form-btn" aria-label="Close review form">&times;</button>
-      </div>
-
-      <form id="review-form" novalidate>
-        <div class="field">
-          <label for="display-name">Your name <span class="req">*</span></label>
-          <input id="display-name" name="display_name" type="text" maxlength="60" autocomplete="nickname" placeholder="e.g. Priya S." required />
-        </div>
-
-        <fieldset class="field">
-          <legend>Your rating <span class="req">*</span></legend>
-          <div class="star-picker" id="star-picker" role="radiogroup" aria-label="Star rating">
-            <button type="button" class="star-btn" data-value="1" role="radio" aria-checked="false" aria-label="1 star">★</button>
-            <button type="button" class="star-btn" data-value="2" role="radio" aria-checked="false" aria-label="2 stars">★</button>
-            <button type="button" class="star-btn" data-value="3" role="radio" aria-checked="false" aria-label="3 stars">★</button>
-            <button type="button" class="star-btn" data-value="4" role="radio" aria-checked="false" aria-label="4 stars">★</button>
-            <button type="button" class="star-btn" data-value="5" role="radio" aria-checked="false" aria-label="5 stars">★</button>
-            <span class="rating-label" id="rating-label">Tap a star</span>
-          </div>
-        </fieldset>
-
-        <fieldset class="field">
-          <legend>Quick tags <span class="optional">(optional)</span></legend>
-          <p class="field-hint">Pick what stood out — these build the summary above.</p>
-          <p class="tag-group-label">Liked</p>
-          <div class="tag-picker" id="like-tags"></div>
-          <p class="tag-group-label">Disliked</p>
-          <div class="tag-picker" id="dislike-tags"></div>
-        </fieldset>
-
-        <div class="field">
-          <label for="review-text">Your review <span class="req">*</span></label>
-          <textarea id="review-text" name="text" rows="4" maxlength="500" placeholder="A line or two is enough — what should other diners know?" required></textarea>
-          <div class="counter-row">
-            <span class="field-hint">10–500 characters</span>
-            <span class="char-counter" id="char-counter">0 / 500</span>
-          </div>
-        </div>
-
-        <p class="form-error" id="form-error" role="alert" hidden></p>
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary" id="submit-btn">Post review</button>
-          <button type="button" class="btn btn-ghost" id="cancel-form-btn">Cancel</button>
-        </div>
-      </form>
-    </section>
-
-    <section class="reviews-section" id="reviews-section" aria-labelledby="reviews-title" hidden>
-      <div class="section-head">
-        <h2 id="reviews-title">Recent reviews</h2>
-        <span class="section-sub" id="filtered-count"></span>
-      </div>
-
-      <div class="toolbar" aria-label="Sort and filter reviews">
-        <div class="toolbar-row">
-          <label class="sort-label" for="sort-select">Sort</label>
-          <select id="sort-select">
-            <option value="newest">Newest first</option>
-            <option value="oldest">Oldest first</option>
-            <option value="highest">Highest rated</option>
-            <option value="lowest">Lowest rated</option>
+      <section class="browse-controls card" aria-label="Find a restaurant">
+        <div class="browse-control-row">
+          <input id="browse-search" type="search" placeholder="Filter by restaurant name or area…" autocomplete="off" aria-label="Filter restaurants" />
+          <select id="browse-sort" aria-label="Sort restaurants">
+            <option value="name">Name A–Z</option>
+            <option value="rating">Highest rated</option>
+            <option value="reviews">Most reviewed</option>
           </select>
         </div>
-        <div class="chip-row" id="star-filters" aria-label="Filter by star rating">
-          <button type="button" class="chip is-active" data-stars="all">All ratings</button>
-          <button type="button" class="chip" data-stars="5">5 ★</button>
-          <button type="button" class="chip" data-stars="4">4 ★</button>
-          <button type="button" class="chip" data-stars="3">3 ★</button>
-          <button type="button" class="chip" data-stars="2">2 ★</button>
-          <button type="button" class="chip" data-stars="1">1 ★</button>
-        </div>
-        <div class="chip-row" id="tag-filters" aria-label="Filter by tag"></div>
-      </div>
+        <p class="field-hint" id="browse-count"></p>
+      </section>
 
-      <div id="review-list" class="review-list" aria-live="polite"></div>
+      <section id="restaurant-list" class="restaurant-grid" aria-label="Restaurants"></section>
 
-      <button type="button" class="btn btn-outline load-more" id="load-more-btn" hidden>Load more reviews</button>
+      <footer class="footer">
+        Zomato Lite · Honest reviews that help you judge one restaurant quickly.
+        <a href="/moderation" class="footer-link">Moderation</a>
+      </footer>
     </section>
 
-    <footer class="footer">
-      Zomato Lite · Reviews are posted immediately and checked by automatic junk filters. Report anything that looks wrong.
-      <a href="/moderation" class="footer-link">Moderation</a>
-    </footer>
+    <!-- TAB 2: Opened restaurant — food options, summary, reviews and review form -->
+    <section id="panel-restaurant" role="tabpanel" aria-labelledby="tab-restaurant" class="panel" hidden>
+      <button type="button" class="back-link" id="back-to-list">← All Bengaluru restaurants</button>
+
+      <section class="hero card" id="restaurant-card" aria-labelledby="restaurant-name">
+        <div class="hero-top">
+          <div>
+            <p class="hero-eyebrow">RESTAURANT</p>
+            <h2 id="restaurant-name">Loading restaurant…</h2>
+            <p class="hero-area" id="restaurant-area"></p>
+          </div>
+          <button type="button" class="icon-btn hero-share" id="share-btn" title="Copy link to this restaurant" aria-label="Copy link to this restaurant">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <section class="card dishes-card" id="dishes-card" aria-labelledby="dishes-title" hidden>
+        <div class="dishes-head">
+          <div>
+            <p class="eyebrow">MENU HIGHLIGHTS</p>
+            <h2 id="dishes-title">Popular food options</h2>
+          </div>
+          <span class="dishes-note">Display only · no ordering</span>
+        </div>
+        <div id="dish-list" class="dish-grid"></div>
+      </section>
+
+      <section class="card summary" id="summary-card" aria-labelledby="summary-title" hidden>
+        <h2 class="sr-only" id="summary-title">Review summary</h2>
+        <div class="summary-grid">
+          <div class="score-block">
+            <div class="score-badge">
+              <div class="score-line">
+                <span class="score-value" id="avg-rating">–</span>
+                <span class="score-out-of">/ 5</span>
+              </div>
+            </div>
+            <div class="stars-display" id="avg-stars" aria-hidden="true"></div>
+            <p class="review-count" id="review-count-label">Based on 0 reviews</p>
+            <p class="low-sample" id="low-sample" hidden></p>
+          </div>
+          <div class="breakdown" id="star-breakdown" aria-label="Rating breakdown"></div>
+        </div>
+
+        <div class="tags-summary" id="tags-summary">
+          <div class="tag-column">
+            <h3><span class="dot dot-like" aria-hidden="true"></span>What people like</h3>
+            <div class="tag-list" id="top-likes"></div>
+          </div>
+          <div class="tag-column">
+            <h3><span class="dot dot-dislike" aria-hidden="true"></span>What people dislike</h3>
+            <div class="tag-list" id="top-dislikes"></div>
+          </div>
+        </div>
+        <p class="summary-note">Tags are picked by reviewers and appear here once 2 or more reviews mention them. No AI summaries.</p>
+      </section>
+
+      <div class="cta-row" id="cta-row" hidden>
+        <button type="button" class="btn btn-primary" id="open-form-btn">Write a review</button>
+        <span class="cta-hint">Only available inside a restaurant's tab · takes under a minute</span>
+      </div>
+
+      <section class="card form-card" id="form-card" aria-labelledby="form-title" hidden>
+        <div class="form-head">
+          <h2 id="form-title">Share your experience</h2>
+          <button type="button" class="close-btn" id="close-form-btn" aria-label="Close review form">&times;</button>
+        </div>
+
+        <form id="review-form" novalidate>
+          <div class="field">
+            <label for="display-name">Your name <span class="req">*</span></label>
+            <input id="display-name" name="display_name" type="text" maxlength="60" autocomplete="nickname" placeholder="e.g. Priya S." required />
+          </div>
+
+          <fieldset class="field">
+            <legend>Your rating <span class="req">*</span></legend>
+            <div class="star-picker" id="star-picker" role="radiogroup" aria-label="Star rating">
+              <button type="button" class="star-btn" data-value="1" role="radio" aria-checked="false" aria-label="1 star">★</button>
+              <button type="button" class="star-btn" data-value="2" role="radio" aria-checked="false" aria-label="2 stars">★</button>
+              <button type="button" class="star-btn" data-value="3" role="radio" aria-checked="false" aria-label="3 stars">★</button>
+              <button type="button" class="star-btn" data-value="4" role="radio" aria-checked="false" aria-label="4 stars">★</button>
+              <button type="button" class="star-btn" data-value="5" role="radio" aria-checked="false" aria-label="5 stars">★</button>
+              <span class="rating-label" id="rating-label">Tap a star</span>
+            </div>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend>Quick tags <span class="optional">(optional)</span></legend>
+            <p class="field-hint">Pick what stood out — these build the summary above.</p>
+            <p class="tag-group-label">Liked</p>
+            <div class="tag-picker" id="like-tags"></div>
+            <p class="tag-group-label">Disliked</p>
+            <div class="tag-picker" id="dislike-tags"></div>
+          </fieldset>
+
+          <div class="field">
+            <label for="review-text">Your review <span class="req">*</span></label>
+            <textarea id="review-text" name="text" rows="4" maxlength="500" placeholder="A line or two is enough — what should other diners know?" required></textarea>
+            <div class="counter-row">
+              <span class="field-hint">10–500 characters</span>
+              <span class="char-counter" id="char-counter">0 / 500</span>
+            </div>
+          </div>
+
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="submit-btn">Post review</button>
+            <button type="button" class="btn btn-ghost" id="cancel-form-btn">Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="reviews-section" id="reviews-section" aria-labelledby="reviews-title" hidden>
+        <div class="section-head">
+          <h2 id="reviews-title">Recent reviews</h2>
+          <span class="section-sub" id="filtered-count"></span>
+        </div>
+
+        <div class="toolbar" aria-label="Sort and filter reviews">
+          <div class="toolbar-row">
+            <label class="sort-label" for="sort-select">Sort</label>
+            <select id="sort-select">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="highest">Highest rated</option>
+              <option value="lowest">Lowest rated</option>
+            </select>
+          </div>
+          <div class="chip-row" id="star-filters" aria-label="Filter by star rating">
+            <button type="button" class="chip is-active" data-stars="all">All ratings</button>
+            <button type="button" class="chip" data-stars="5">5 ★</button>
+            <button type="button" class="chip" data-stars="4">4 ★</button>
+            <button type="button" class="chip" data-stars="3">3 ★</button>
+            <button type="button" class="chip" data-stars="2">2 ★</button>
+            <button type="button" class="chip" data-stars="1">1 ★</button>
+          </div>
+          <div class="chip-row" id="tag-filters" aria-label="Filter by tag"></div>
+        </div>
+
+        <div id="review-list" class="review-list" aria-live="polite"></div>
+
+        <button type="button" class="btn btn-outline load-more" id="load-more-btn" hidden>Load more reviews</button>
+      </section>
+
+      <footer class="footer">
+        Zomato Lite · Reviews are posted immediately and checked by automatic junk filters. Report anything that looks wrong.
+        <a href="/moderation" class="footer-link">Moderation</a>
+      </footer>
+    </section>
   </main>
 
   <div class="mobile-cta" id="mobile-cta" hidden>
@@ -192,7 +220,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="/js/config.js?v=3"></script>
-  <script src="/js/app.js?v=3"></script>
+  <script src="/js/config.js?v=4"></script>
+  <script src="/js/app.js?v=4"></script>
 </body>
 </html>
