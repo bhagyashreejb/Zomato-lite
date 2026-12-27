@@ -5,7 +5,10 @@
   var $ = function (id) { return document.getElementById(id); };
 
   var state = {
-    restaurantId: 1,
+    restaurants: [],
+    query: '',
+    sort: 'name',
+    restaurantId: null,
     summary: null,
     filters: { sort: 'newest', stars: 'all', tag: 'all' },
     offset: 0,
@@ -30,13 +33,13 @@
 
   function charLength(str) { return Array.from(str).length; }
 
-  function getRestaurantId() {
+  function getInitialRestaurantId() {
     var match = window.location.pathname.match(/\/r\/(\d{1,9})/);
     if (match) return Number(match[1]);
     var query = new URLSearchParams(window.location.search);
     var q = query.get('restaurant') || query.get('id');
     if (q && /^\d{1,9}$/.test(q)) return Number(q);
-    return 1;
+    return null;
   }
 
   var memoryDeviceKey = null;
@@ -115,7 +118,78 @@
     banner.hidden = !message;
   }
 
-  // --- rendering -----------------------------------------------------------
+  // --- restaurant list -----------------------------------------------------
+  function summaryTags(list, sentiment) {
+    if (!list || !list.length) return '<span class="tag-placeholder">Not enough mentions yet</span>';
+    return list.map(function (t) {
+      return '<span class="summary-tag ' + sentiment + '">' + escapeHtml(t.tag)
+        + ' <b>' + Number(t.count) + '</b></span>';
+    }).join('');
+  }
+
+  function visibleRestaurants() {
+    var q = state.query.trim().toLowerCase();
+    var list = state.restaurants.filter(function (r) {
+      return !q || r.name.toLowerCase().indexOf(q) >= 0 || (r.area || '').toLowerCase().indexOf(q) >= 0;
+    });
+    list.sort(function (a, b) {
+      if (state.sort === 'rating') {
+        return b.summary.average - a.summary.average || b.summary.count - a.summary.count || a.name.localeCompare(b.name);
+      }
+      if (state.sort === 'reviews') {
+        return b.summary.count - a.summary.count || b.summary.average - a.summary.average || a.name.localeCompare(b.name);
+      }
+      return a.name.localeCompare(b.name);
+    });
+    return list;
+  }
+
+  function renderRestaurantList() {
+    var list = visibleRestaurants();
+    $('browse-count').textContent = list.length + (list.length === 1 ? ' restaurant' : ' restaurants')
+      + (state.query.trim() ? ' matching "' + state.query.trim() + '"' : '');
+    showError('');
+
+    if (!list.length) {
+      $('restaurant-list').innerHTML = '<div class="empty-state"><strong>No restaurants found</strong>Try a different name or area.</div>';
+      return;
+    }
+
+    $('restaurant-list').innerHTML = list.map(function (r) {
+      var s = r.summary;
+      var selected = r.id === state.restaurantId;
+      return '<article class="card restaurant-card' + (selected ? ' is-selected' : '') + '" data-restaurant-id="' + r.id + '" tabindex="0" role="button" aria-pressed="' + selected + '" aria-label="View reviews for ' + escapeHtml(r.name) + '">'
+        + '<div class="restaurant-card-head">'
+        + '<div>'
+        + '<h2>' + escapeHtml(r.name) + (selected ? '<span class="selected-pill">Viewing</span>' : '') + '</h2>'
+        + '<p class="area">' + escapeHtml(r.area || '') + '</p>'
+        + '</div>'
+        + '<div class="browse-score">'
+        + '<span class="browse-score-value">' + (s.count ? Number(s.average).toFixed(1) : '–') + '</span>'
+        + '<span class="browse-score-stars" aria-label="' + s.average + ' out of 5 stars">' + starsHtml(Math.round(s.average)) + '</span>'
+        + '<span class="review-count">' + s.count + (s.count === 1 ? ' review' : ' reviews') + '</span>'
+        + '</div>'
+        + '</div>'
+        + (s.count > 0 && s.count < 5 ? '<p class="low-sample">Only ' + s.count + ' review' + (s.count === 1 ? '' : 's') + ' so far — a small sample, so judge with care.</p>' : '')
+        + '<div class="tags-summary browse-tags">'
+        + '<div class="tag-column"><h3><span class="dot dot-like" aria-hidden="true"></span>Likes</h3><div class="tag-list">' + summaryTags(s.top_likes, 'like') + '</div></div>'
+        + '<div class="tag-column"><h3><span class="dot dot-dislike" aria-hidden="true"></span>Dislikes</h3><div class="tag-list">' + summaryTags(s.top_dislikes, 'dislike') + '</div></div>'
+        + '</div>'
+        + '<div class="restaurant-card-foot">'
+        + '<span>' + (selected ? 'Shown below ↓' : 'View reviews below ↓') + '</span>'
+        + '<span class="foot-meta">Tap to select</span>'
+        + '</div>'
+        + '</article>';
+    }).join('');
+  }
+
+  async function loadRestaurantList() {
+    var data = await api('/api/restaurants');
+    state.restaurants = data.restaurants || [];
+    renderRestaurantList();
+  }
+
+  // --- selected restaurant rendering ---------------------------------------
   function renderSummary(summary) {
     state.summary = summary;
     $('avg-rating').textContent = summary.count ? Number(summary.average).toFixed(1) : '–';
@@ -140,17 +214,8 @@
     }
     $('star-breakdown').innerHTML = breakdownHtml;
 
-    function renderTags(list, sentiment) {
-      if (!list || !list.length) {
-        return '<span class="tag-placeholder">Not enough mentions yet (needs 2+ reviews)</span>';
-      }
-      return list.map(function (t) {
-        return '<span class="summary-tag ' + sentiment + '">' + escapeHtml(t.tag)
-          + ' <b>' + Number(t.count) + '</b></span>';
-      }).join('');
-    }
-    $('top-likes').innerHTML = renderTags(summary.top_likes, 'like');
-    $('top-dislikes').innerHTML = renderTags(summary.top_dislikes, 'dislike');
+    $('top-likes').innerHTML = summaryTags(summary.top_likes, 'like');
+    $('top-dislikes').innerHTML = summaryTags(summary.top_dislikes, 'dislike');
     $('summary-card').hidden = false;
   }
 
@@ -265,6 +330,33 @@
     renderSummary(summary);
   }
 
+  // --- selection -----------------------------------------------------------
+  async function selectRestaurant(id, scrollToDetails) {
+    state.restaurantId = id;
+    state.pendingReportId = null;
+    resetForm();
+    closeForm();
+    renderRestaurantList();
+    try {
+      var restaurant = await api('/restaurants/' + id);
+      $('restaurant-name').textContent = restaurant.name;
+      $('restaurant-area').textContent = restaurant.area || '';
+      document.title = restaurant.name + ' · Zomato Lite reviews';
+      window.history.replaceState({}, '', '/r/' + id);
+      state.filters = { sort: 'newest', stars: 'all', tag: 'all' };
+      syncFilterUI();
+      await refreshSummaryAndReviews();
+      $('cta-row').hidden = false;
+      $('mobile-cta').hidden = false;
+      $('reviews-section').hidden = false;
+      if (scrollToDetails) {
+        $('restaurant-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    } catch (err) {
+      showError(err.message);
+    }
+  }
+
   // --- review form ---------------------------------------------------------
   function renderTagPickers() {
     function build(sentiment, tags) {
@@ -341,10 +433,9 @@
       });
       resetForm();
       closeForm();
-      // Show the new review at the top by resetting filters.
       state.filters = { sort: 'newest', stars: 'all', tag: 'all' };
       syncFilterUI();
-      await refreshSummaryAndReviews();
+      await Promise.all([refreshSummaryAndReviews(), loadRestaurantList()]);
       toast('Review posted. Thanks for sharing!');
     } catch (err) {
       // Keep everything the reviewer typed so nothing is lost.
@@ -383,8 +474,11 @@
       toast(result.hidden
         ? 'Report logged. This review is now hidden pending moderator review.'
         : 'Report submitted for moderation. Thank you.');
-      if (result.hidden) await refreshSummaryAndReviews();
-      else renderReviews();
+      if (result.hidden) {
+        await Promise.all([refreshSummaryAndReviews(), loadRestaurantList()]);
+      } else {
+        renderReviews();
+      }
     } catch (err) {
       errEl.textContent = err.message;
       errEl.hidden = false;
@@ -395,6 +489,29 @@
 
   // --- wiring --------------------------------------------------------------
   function bindEvents() {
+    $('browse-search').addEventListener('input', function () {
+      state.query = $('browse-search').value;
+      renderRestaurantList();
+    });
+    $('browse-sort').addEventListener('change', function () {
+      state.sort = $('browse-sort').value;
+      renderRestaurantList();
+    });
+
+    function onSelectCard(e) {
+      var card = e.target.closest('.restaurant-card[data-restaurant-id]');
+      if (!card) return;
+      var id = Number(card.dataset.restaurantId);
+      if (id !== state.restaurantId) selectRestaurant(id, true);
+    }
+    $('restaurant-list').addEventListener('click', onSelectCard);
+    $('restaurant-list').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        var card = e.target.closest('.restaurant-card[data-restaurant-id]');
+        if (card) { e.preventDefault(); onSelectCard(e); }
+      }
+    });
+
     $('star-picker').addEventListener('click', function (e) {
       var btn = e.target.closest('.star-btn');
       if (!btn) return;
@@ -507,19 +624,16 @@
   }
 
   async function init() {
-    state.restaurantId = getRestaurantId();
     document.title = 'Zomato Lite · Honest restaurant reviews';
     renderTagPickers();
     bindEvents();
     try {
-      var restaurant = await api('/restaurants/' + state.restaurantId);
-      $('restaurant-name').textContent = restaurant.name;
-      $('restaurant-area').textContent = restaurant.area || '';
-      document.title = restaurant.name + ' · Zomato Lite reviews';
-      await refreshSummaryAndReviews();
-      $('cta-row').hidden = false;
-      $('mobile-cta').hidden = false;
-      $('reviews-section').hidden = false;
+      await loadRestaurantList();
+      var initialId = getInitialRestaurantId();
+      if (!initialId || !state.restaurants.some(function (r) { return r.id === initialId; })) {
+        initialId = state.restaurants.length ? state.restaurants[0].id : null;
+      }
+      if (initialId) await selectRestaurant(initialId, false);
     } catch (err) {
       showError(err.message);
     }

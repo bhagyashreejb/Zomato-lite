@@ -2,7 +2,7 @@
 
 > Honest reviews that help a diner judge one restaurant quickly, and add their own in under a minute.
 
-A mobile-first, single-restaurant review page built from the PRD in `Zomato Lite PRD (sample).docx`.
+A mobile-first, single-screen restaurant review app built from the PRD in `Zomato Lite PRD (sample).docx`.
 No sign-in, no ordering, no payments, no AI summaries — reviewer-picked tags power the summary.
 
 **Live:** https://zomato-lite-one-ashen.vercel.app (also https://zomato-lite-jbbhagyashree-3180.vercel.app)
@@ -21,7 +21,7 @@ No sign-in, no ordering, no payments, no AI summaries — reviewer-picked tags p
 | P0 | Report review | Report with reason; one report per device per review (409 on repeat); auto-hides after 3 reports from distinct devices |
 | P1 | Sort and filter | Sort newest / oldest / highest / lowest; filter by star rating or tag |
 | P2 | Verified-order badge | `order_id` column and conditional badge included; shown only when an order is matched (never in v1) |
-| Added | Browse restaurants | `/restaurants` directory with rating, review count, top like/dislike tags, search-by-name/area and sorting; links to each single-restaurant page |
+| Added | Browse restaurants | Restaurant list at the top of the single main screen with rating, review count, top like/dislike tags, search-by-name/area and sorting; selecting a card shows that restaurant's details below |
 
 Every write passes the junk check before saving. Summary is computed from `visible` reviews only — there is no summary table.
 
@@ -46,7 +46,7 @@ All routes accept a random `X-Device-Key` header (8–128 chars) generated and s
 | POST | `/reviews/{id}/reports` | `201 { id, review_id, report_count, hidden }`; `409` same device already reported |
 | GET/POST | `/api/moderation` | Moderator queue / set review status (requires `X-Moderator-Token`) |
 
-Frontend links: `/` (restaurant 1), `/restaurants` (browse all restaurants), `/r/{id}` (shared link to a specific restaurant), `/moderation` (moderator queue).
+One main screen with a single "Browse restaurants" tab: the restaurant list is at the top and the selected restaurant's summary, review form and reviews are directly below it. Routes `/`, `/restaurants` and `/r/{id}` all serve this screen (with `{id}` preselected on `/r/{id}`); `/moderation` is the token-guarded moderator queue.
 
 ## Key logic
 
