@@ -2,7 +2,10 @@
 
 > Honest reviews that help a diner judge one restaurant quickly, and add their own in under a minute.
 
-A mobile-first, single-screen restaurant review app built from the PRD in `Zomato Lite PRD (sample).docx`.
+A clean, modern, mobile-first two-screen app built from the PRD in `Zomato Lite PRD (sample).docx`.
+- **Screen 1 (Home):** scrollable list of 5 Bengaluru restaurant cards with image, name, cuisine type, rating and estimated delivery time.
+- **Screen 2 (Restaurant page):** hero image, name, rating and back button, then **Menu** (open by default, food items with image, description and price) and **Reviews** (customer reviews with name, stars, comment and date, plus the "Write a review" form).
+
 No sign-in, no ordering, no payments, no AI summaries — reviewer-picked tags power the summary.
 
 **Live:** https://zomato-lite-one-ashen.vercel.app (also https://zomato-lite-jbbhagyashree-3180.vercel.app)
@@ -21,9 +24,9 @@ No sign-in, no ordering, no payments, no AI summaries — reviewer-picked tags p
 | P0 | Report review | Report with reason; one report per device per review (409 on repeat); auto-hides after 3 reports from distinct devices |
 | P1 | Sort and filter | Sort newest / oldest / highest / lowest; filter by star rating or tag |
 | P2 | Verified-order badge | `order_id` column and conditional badge included; shown only when an order is matched (never in v1) |
-| Added | Bengaluru restaurants tab | Ten well-known Bengaluru restaurants with rating, review count, top like/dislike tags, search-by-name/area and sorting |
-| Added | Food options | Popular dishes with price, veg/non-veg mark and category on the opened restaurant's tab (display only, no ordering) |
-| Added | Review form in restaurant tab | "Write a review" CTA and form exist only inside an opened restaurant's tab, never on the list tab |
+| Added | Restaurant list & hero | Five Bengaluru restaurants with cover image, cuisine, rating and estimated delivery time; hero image + back button on the restaurant page |
+| Added | Menu tab | Food items with image, name, short description, price, veg/non-veg mark and category (display only, no ordering); open by default |
+| Added | Review form in Reviews tab | "Write a review" CTA and form exist only inside the restaurant page's Reviews tab |
 
 Every write passes the junk check before saving. Summary is computed from `visible` reviews only — there is no summary table.
 
@@ -40,16 +43,16 @@ All routes accept a random `X-Device-Key` header (8–128 chars) generated and s
 
 | Method | Route | Response |
 | --- | --- | --- |
-| GET | `/api/restaurants` | `{ restaurants: [{ id, name, area, summary }] }` (browse directory) |
-| GET | `/restaurants/{id}` | `{ id, name, area }` |
-| GET | `/restaurants/{id}/dishes` | `{ dishes: [{ id, name, description, price, is_veg, category }] }` |
+| GET | `/api/restaurants` | `{ restaurants: [{ id, name, area, cuisine, delivery_minutes, image_url, summary }] }` |
+| GET | `/restaurants/{id}` | `{ id, name, area, cuisine, delivery_minutes, image_url }` |
+| GET | `/restaurants/{id}/dishes` | `{ dishes: [{ id, name, description, price, is_veg, category, image_url }] }` |
 | GET | `/restaurants/{id}/summary` | `{ average, count, star_breakdown, top_likes, top_dislikes }` |
 | GET | `/restaurants/{id}/reviews?limit=&offset=&sort=&stars=&tag=` | `{ reviews, has_more, next_offset }` |
 | POST | `/restaurants/{id}/reviews` | `201 { id, ... }`; `400` invalid or duplicate; `429` daily limit |
 | POST | `/reviews/{id}/reports` | `201 { id, review_id, report_count, hidden }`; `409` same device already reported |
 | GET/POST | `/api/moderation` | Moderator queue / set review status (requires `X-Moderator-Token`) |
 
-One main screen with two tabs: **Bengaluru restaurants** (the list of ten known places) and an **opened restaurant tab** (food options, rating summary, likes/dislikes, recent reviews and the "Write a review" form — available only in this tab). Routes `/`, `/restaurants` and `/r/{id}` all serve this screen (with `{id}` opened directly on `/r/{id}`); `/moderation` is the token-guarded moderator queue.
+Routes: `/` shows the home restaurant list, `/r/{id}` opens that restaurant's page (Menu tab by default), and back returns to `/`. `/moderation` is the token-guarded moderator queue.
 
 ## Key logic
 
@@ -68,7 +71,7 @@ npm run dev               # Vercel dev server on http://localhost:3000
 npm test                  # unit tests for validation and summary logic
 ```
 
-`db/seed.sql` adds ten well-known Bengaluru restaurants with popular food options and illustrative sample reviews so the summary and tag logic are visible on first load. Sample reviews are demo data, not verified diner visits.
+`db/seed.sql` adds 5 Bengaluru restaurants (Nagarjuna, Vidyarthi Bhavan, Toit, Truffles, Karavalli), each with 4 menu items and its own sample reviews. Sample reviews are demo data, not verified diner visits.
 
 ## Environment variables
 
@@ -94,4 +97,4 @@ The Vercel project uses the repo root with no build command; `vercel.json` maps 
 - No sign-in: posting is fast, but fake reviews are easier (mitigated by junk checks and reports).
 - Reviewer-picked tags can miss points that only appear in the comment text.
 - Reviews publish before moderation, so junk can briefly appear until reports hide it.
-- No edit/delete, photos, ordering, payments, verified-order matching, or owner replies.
+- No edit/delete, ordering, payments, verified-order matching, or owner replies.
