@@ -3,7 +3,7 @@
 > Honest reviews that help a diner judge one restaurant quickly, and add their own in under a minute.
 
 A clean, modern, mobile-first two-screen app built from the PRD in `Zomato Lite PRD (sample).docx`.
-- **Screen 1 (Home):** scrollable list of 5 Bengaluru restaurant cards with image, name, cuisine type, rating and estimated delivery time.
+- **Screen 1 (Home):** horizontal side-by-side row of 5 Bengaluru restaurant cards (5-column row on desktop, swipeable horizontal carousel with scroll-snap on smaller screens) with image, name, cuisine type, rating and estimated delivery time.
 - **Screen 2 (Restaurant page):** hero image, name, rating and back button, then **Menu** (open by default, food items with image, description and price) and **Reviews** (customer reviews with name, stars, comment and date, plus the "Write a review" form).
 
 No sign-in, no ordering, no payments, no AI summaries — reviewer-picked tags power the summary.
