@@ -5,7 +5,7 @@
 A mobile-first, single-restaurant review page built from the PRD in `Zomato Lite PRD (sample).docx`.
 No sign-in, no ordering, no payments, no AI summaries — reviewer-picked tags power the summary.
 
-**Live:** _added after deployment_
+**Live:** https://zomato-lite-one-ashen.vercel.app (also https://zomato-lite-jbbhagyashree-3180.vercel.app)
 
 ---
 
@@ -82,7 +82,7 @@ npm test                  # unit tests for validation and summary logic
 vercel --prod --yes --token=$VERCEL_TOKEN
 ```
 
-The Vercel project uses the repo root with no build command; `vercel.json` maps PRD routes (`/restaurants/...`, `/reviews/...`, `/r/:id`, `/moderation`) to the static page and serverless functions.
+The Vercel project uses the repo root with no build command; `vercel.json` maps PRD routes (`/restaurants/...`, `/reviews/...`, `/r/:id`, `/moderation`) to the static page and serverless functions. Project-level SSO protection is set to `null` so shared restaurant links open publicly.
 
 ## Known limitations (v1)
 
