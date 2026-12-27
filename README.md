@@ -21,6 +21,7 @@ No sign-in, no ordering, no payments, no AI summaries — reviewer-picked tags p
 | P0 | Report review | Report with reason; one report per device per review (409 on repeat); auto-hides after 3 reports from distinct devices |
 | P1 | Sort and filter | Sort newest / oldest / highest / lowest; filter by star rating or tag |
 | P2 | Verified-order badge | `order_id` column and conditional badge included; shown only when an order is matched (never in v1) |
+| Added | Browse restaurants | `/restaurants` directory with rating, review count, top like/dislike tags, search-by-name/area and sorting; links to each single-restaurant page |
 
 Every write passes the junk check before saving. Summary is computed from `visible` reviews only — there is no summary table.
 
@@ -37,6 +38,7 @@ All routes accept a random `X-Device-Key` header (8–128 chars) generated and s
 
 | Method | Route | Response |
 | --- | --- | --- |
+| GET | `/api/restaurants` | `{ restaurants: [{ id, name, area, summary }] }` (browse directory) |
 | GET | `/restaurants/{id}` | `{ id, name, area }` |
 | GET | `/restaurants/{id}/summary` | `{ average, count, star_breakdown, top_likes, top_dislikes }` |
 | GET | `/restaurants/{id}/reviews?limit=&offset=&sort=&stars=&tag=` | `{ reviews, has_more, next_offset }` |
@@ -44,7 +46,7 @@ All routes accept a random `X-Device-Key` header (8–128 chars) generated and s
 | POST | `/reviews/{id}/reports` | `201 { id, review_id, report_count, hidden }`; `409` same device already reported |
 | GET/POST | `/api/moderation` | Moderator queue / set review status (requires `X-Moderator-Token`) |
 
-Frontend links: `/` (restaurant 1), `/r/{id}` (shared link to a specific restaurant), `/moderation` (moderator queue).
+Frontend links: `/` (restaurant 1), `/restaurants` (browse all restaurants), `/r/{id}` (shared link to a specific restaurant), `/moderation` (moderator queue).
 
 ## Key logic
 

@@ -2,6 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "rewrites": [
+    { "source": "/restaurants", "destination": "/browse.html" },
     { "source": "/restaurants/:id/summary", "destination": "/api/restaurants/:id/summary" },
     { "source": "/restaurants/:id/reviews", "destination": "/api/restaurants/:id/reviews" },
     { "source": "/restaurants/:id", "destination": "/api/restaurants/:id" },

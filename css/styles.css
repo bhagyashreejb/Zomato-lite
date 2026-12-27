@@ -248,11 +248,53 @@ h1, h2, h3, p { margin: 0; }
   box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
 }
 
+/* Browse restaurants */
+.topbar-nav { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.nav-link {
+  text-decoration: none; font-size: 13px; font-weight: 650; color: var(--muted);
+  padding: 7px 11px; border-radius: 8px; white-space: nowrap;
+}
+.nav-link:hover { color: var(--red); background: #fff0f1; }
+.nav-link.is-active { color: var(--red-dark); background: #fff0f1; }
+.topbar-inner .topbar-tag { margin-left: 12px; }
+
+.browse-head { padding: 6px 2px 2px; }
+.browse-head h1 { font-size: 24px; font-weight: 750; letter-spacing: -.5px; margin-bottom: 4px; }
+.browse-controls { display: flex; flex-direction: column; gap: 9px; }
+.browse-control-row { display: flex; gap: 8px; }
+.browse-control-row input[type="search"] {
+  flex: 1; min-width: 0; padding: 9px 12px; border: 1px solid #ddd8d3;
+  border-radius: 9px; background: #fff; font-size: 14px; outline: none;
+}
+.browse-control-row input[type="search"]:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(226, 55, 68, .1); }
+.browse-control-row select {
+  border: 1px solid #ddd8d3; border-radius: 9px; padding: 8px 10px;
+  background: #fff; font-size: 13px; font-weight: 600;
+}
+.restaurant-grid { display: flex; flex-direction: column; gap: 12px; }
+.restaurant-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.restaurant-card h2 { font-size: 18px; font-weight: 750; letter-spacing: -.3px; }
+.restaurant-card h2 a { color: var(--ink); text-decoration: none; }
+.restaurant-card h2 a:hover { color: var(--red); }
+.browse-score { text-align: right; flex: none; }
+.browse-score-value { font-size: 30px; font-weight: 800; line-height: 1; letter-spacing: -1px; display: block; }
+.browse-score-stars { display: block; color: var(--star); font-size: 14px; letter-spacing: 1px; margin: 3px 0; }
+.browse-score-stars .empty-star { color: #dedad6; }
+.browse-tags { margin-top: 14px; padding-top: 13px; gap: 12px; }
+.browse-tags .tag-column h3 { font-size: 12px; margin-bottom: 7px; }
+.restaurant-card-foot { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.restaurant-card-foot .btn { padding: 8px 14px; font-size: 13px; }
+
 :focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 
 @media (max-width: 560px) {
   body { padding-bottom: 76px; }
   .topbar-tag { display: none; }
+  .topbar-inner { padding: 10px 12px; gap: 8px; }
+  .brand-text { font-size: 16px; }
+  .nav-link { font-size: 12px; padding: 6px 8px; }
+  .browse-control-row { flex-direction: column; }
+  .browse-head h1 { font-size: 21px; }
   .page { padding: 12px; gap: 12px; }
   .card { padding: 15px; }
   .hero h1 { font-size: 20px; }
