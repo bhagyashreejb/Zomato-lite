@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280">
+  <rect width="400" height="280" fill="#5b4686"/>
+  <circle cx="200" cy="172" r="120" fill="#fff"/>
+  <circle cx="200" cy="172" r="106" fill="#fffaf2"/>
+  <!-- pizza base -->
+  <circle cx="200" cy="172" r="88" fill="#dca45c"/>
+  <circle cx="200" cy="172" r="76" fill="#e35a3e"/>
+  <circle cx="200" cy="172" r="70" fill="#f6c66b"/>
+  <!-- slice lines -->
+  <path d="M200 172L200 102M200 172l62 36M200 172l-62 36" stroke="#d99f4c" stroke-width="3" opacity=".7"/>
+  <!-- toppings -->
+  <circle cx="170" cy="142" r="10" fill="#c93e35"/><circle cx="230" cy="146" r="11" fill="#c93e35"/>
+  <circle cx="202" cy="204" r="10" fill="#c93e35"/><circle cx="152" cy="190" r="9" fill="#c93e35"/>
+  <rect x="214" y="186" width="22" height="7" rx="3" fill="#3f8a4b" transform="rotate(-25 225 190)"/>
+  <rect x="176" y="178" width="22" height="7" rx="3" fill="#3f8a4b" transform="rotate(30 187 181)"/>
+  <rect x="222" y="120" width="20" height="7" rx="3" fill="#3f8a4b" transform="rotate(15 232 123)"/>
+  <circle cx="196" cy="132" r="4" fill="#fff3d6"/><circle cx="184" cy="212" r="4" fill="#fff3d6"/>
+</svg>

@@ -7,6 +7,9 @@
 
   var state = {
     restaurants: [],
+    areaFilter: 'all',
+    sortBy: 'rating',
+    ratedOnly: false,
     restaurant: null,
     restaurantId: null,
     dishes: [],
@@ -146,28 +149,67 @@
   }
 
   // --- SCREEN 1: home ------------------------------------------------------
+  function localityOf(area) {
+    var parts = String(area || '').split(',').map(function (p) { return p.trim(); });
+    return parts.length > 1 ? parts[parts.length - 1] : parts[0];
+  }
+
+  function renderAreaOptions() {
+    var areas = [];
+    state.restaurants.forEach(function (r) {
+      var loc = localityOf(r.area);
+      if (loc && areas.indexOf(loc) < 0) areas.push(loc);
+    });
+    areas.sort();
+    $('area-filter').innerHTML = '<option value="all">All areas</option>'
+      + areas.map(function (a) {
+        return '<option value="' + escapeHtml(a) + '">' + escapeHtml(a) + '</option>';
+      }).join('');
+    $('area-filter').value = state.areaFilter;
+  }
+
   function renderHomeList() {
-    $('home-list').innerHTML = state.restaurants.map(function (r) {
+    var list = state.restaurants.filter(function (r) {
       var s = r.summary;
-      var rating = s.count ? Number(s.average).toFixed(1) : 'New';
-      return '<button type="button" class="restaurant-card" data-restaurant-id="' + r.id + '" aria-label="Open ' + escapeHtml(r.name) + '">'
-        + '<div class="card-photo-wrap">'
-        + '<img class="card-photo" data-fallback src="' + escapeHtml(r.image_url || '') + '" alt="' + escapeHtml(r.name) + '" loading="lazy" />'
-        + '<span class="rating-badge"><span class="star">★</span>' + rating + '</span>'
-        + '<span class="delivery-badge">' + Number(r.delivery_minutes || 30) + ' min</span>'
-        + '</div>'
-        + '<div class="card-body">'
-        + '<div class="card-title-row"><span class="card-title">' + escapeHtml(r.name) + '</span></div>'
-        + '<p class="card-cuisine">' + escapeHtml(r.cuisine || '') + '</p>'
-        + '<div class="card-meta">'
-        + '<span>' + escapeHtml(r.area || '') + '</span>'
-        + '<span class="dot-sep">·</span>'
-        + '<span>' + s.count + (s.count === 1 ? ' review' : ' reviews') + '</span>'
-        + '<span class="dot-sep">·</span>'
-        + '<span>' + Number(r.delivery_minutes || 30) + ' min delivery</span>'
-        + '</div>'
-        + '</div></button>';
-    }).join('');
+      if (state.areaFilter !== 'all' && localityOf(r.area) !== state.areaFilter) return false;
+      if (state.ratedOnly && !(s.count && s.average >= 4)) return false;
+      return true;
+    });
+    list.sort(function (a, b) {
+      if (state.sortBy === 'reviews') {
+        return b.summary.count - a.summary.count || b.summary.average - a.summary.average || a.name.localeCompare(b.name);
+      }
+      if (state.sortBy === 'name') return a.name.localeCompare(b.name);
+      return b.summary.average - a.summary.average || b.summary.count - a.summary.count || a.name.localeCompare(b.name);
+    });
+
+    $('places-title').textContent = list.length + (list.length === 1 ? ' place to eat' : ' places to eat');
+    $('sort-filter').value = state.sortBy;
+    $('rated-toggle').setAttribute('aria-pressed', String(state.ratedOnly));
+
+    $('home-list').innerHTML = list.length
+      ? list.map(function (r) {
+        var s = r.summary;
+        var hasRating = s.count > 0;
+        var ratingHtml = hasRating
+          ? '<span class="rating-badge"><span class="star">★</span>' + Number(s.average).toFixed(1) + '</span>'
+          : '<span class="rating-badge new">New</span>';
+        var snippet = r.latest_review
+          ? '“' + escapeHtml(r.latest_review) + '”'
+          : 'Be the first to review it';
+        return '<button type="button" class="restaurant-card" data-restaurant-id="' + r.id + '" aria-label="Open ' + escapeHtml(r.name) + '">'
+          + '<div class="card-photo-wrap">'
+          + '<img class="card-photo" data-fallback src="' + escapeHtml(r.image_url || '') + '" alt="' + escapeHtml(r.name) + '" loading="lazy" />'
+          + '</div>'
+          + '<div class="card-body">'
+          + '<div class="card-title-row"><span class="card-title">' + escapeHtml(r.name) + '</span>' + ratingHtml + '</div>'
+          + '<div class="card-sub-row"><span>' + escapeHtml(r.cuisine || '') + '</span>'
+          + '<span>' + Number(r.delivery_minutes || 30) + ' min</span></div>'
+          + '<p class="card-snippet' + (r.latest_review ? '' : ' empty') + '">' + snippet + '</p>'
+          + '</div></button>';
+      }).join('')
+      : '<div class="empty-state"><strong>No places match these filters</strong>Try clearing a filter.</div>';
+
     applyImageFallbacks($('home-list'));
   }
 
@@ -489,6 +531,19 @@
 
   // --- wiring --------------------------------------------------------------
   function bindEvents() {
+    $('area-filter').addEventListener('change', function () {
+      state.areaFilter = $('area-filter').value;
+      renderHomeList();
+    });
+    $('sort-filter').addEventListener('change', function () {
+      state.sortBy = $('sort-filter').value;
+      renderHomeList();
+    });
+    $('rated-toggle').addEventListener('click', function () {
+      state.ratedOnly = !state.ratedOnly;
+      renderHomeList();
+    });
+
     $('home-list').addEventListener('click', function (e) {
       var card = e.target.closest('.restaurant-card[data-restaurant-id]');
       if (card) openRestaurant(Number(card.dataset.restaurantId), true);
@@ -601,6 +656,7 @@
   async function loadHome() {
     var data = await api('/api/restaurants');
     state.restaurants = data.restaurants || [];
+    renderAreaOptions();
     renderHomeList();
   }
 

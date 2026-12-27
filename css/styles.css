@@ -70,52 +70,49 @@ h1, h2, h3, p { margin: 0; }
   background: #fff0f1; border: 1px solid #f6c6cb; color: #9d1e2a;
   border-radius: 10px; padding: 12px 14px; font-size: 14px; margin-bottom: 12px;
 }
-.home-head { padding: 4px 2px; }
-.home-head h1 { font-size: 28px; line-height: 1.2; font-weight: 800; letter-spacing: -.8px; margin-bottom: 5px; }
-.subtitle { color: var(--muted); font-size: 14px; }
+.home-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  flex-wrap: wrap; padding: 4px 2px 8px;
+}
+.home-head h1 { font-size: 28px; line-height: 1.2; font-weight: 800; letter-spacing: -.8px; }
+.subtitle { color: var(--muted); font-size: 13.5px; margin-top: 4px; }
+.home-filters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.home-filters select, .filter-toggle {
+  border: 1px solid #e2ddd8; border-radius: 9px; padding: 8px 11px;
+  background: #fff; font-size: 12.5px; font-weight: 650; color: var(--ink);
+}
+.filter-toggle[aria-pressed="true"] { background: #fff0f1; border-color: #f3c9cd; color: var(--red-dark); }
 .field-hint { color: var(--muted); font-size: 12px; margin: 0; }
 
-/* SCREEN 1: horizontal side-by-side restaurant cards */
-.restaurant-list {
-  display: flex; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
-  padding: 4px 2px 14px; scrollbar-width: thin;
-}
+/* SCREEN 1: fixed 3-column grid — no horizontal scroll */
+.restaurant-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 20px; }
 .restaurant-card {
-  display: block; flex: 0 0 250px; width: 250px; scroll-snap-align: start;
-  padding: 0; text-align: left;
-  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-  overflow: hidden; box-shadow: var(--shadow);
-  transition: transform .15s ease, box-shadow .15s ease;
+  display: block; width: 100%; padding: 0; text-align: left;
+  background: none; border: none; box-shadow: none; border-radius: 0;
 }
-.restaurant-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
-.card-photo-wrap { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #efe9e3; overflow: hidden; }
-.card-photo { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s ease; }
+.card-photo-wrap { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: #efe9e3; }
+.card-photo { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .25s ease; }
 .restaurant-card:hover .card-photo { transform: scale(1.03); }
-.card-photo-wrap::after {
-  content: ''; position: absolute; inset: auto 0 0 0; height: 45%;
-  background: linear-gradient(transparent, rgba(0, 0, 0, .35)); pointer-events: none;
-}
+.card-body { padding: 11px 0 0; }
+.card-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.card-title { font-size: 16px; font-weight: 750; letter-spacing: -.3px; }
 .rating-badge {
-  position: absolute; left: 12px; bottom: 12px; z-index: 1;
-  background: rgba(255, 255, 255, .96); color: var(--ink);
-  padding: 5px 10px; border-radius: 9px; font-size: 13px; font-weight: 800;
-  display: inline-flex; align-items: center; gap: 4px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, .15);
+  background: var(--green); color: #fff; padding: 3px 8px; border-radius: 6px;
+  font-size: 12px; font-weight: 800; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 3px;
 }
-.rating-badge .star { color: var(--star); }
-.delivery-badge {
-  position: absolute; right: 12px; bottom: 12px; z-index: 1;
-  background: rgba(29, 29, 31, .78); color: #fff;
-  padding: 5px 10px; border-radius: 9px; font-size: 12px; font-weight: 700;
-  backdrop-filter: blur(4px);
+.rating-badge.new { background: var(--bg); color: var(--muted); }
+.rating-badge .star { color: #fff; }
+.card-sub-row {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+  margin-top: 3px; font-size: 13px; color: var(--muted);
 }
-.card-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 5px; }
-.card-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.card-title { font-size: 18px; font-weight: 750; letter-spacing: -.35px; }
-.card-cuisine { font-size: 13.5px; color: var(--muted); }
-.card-meta { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
-.card-meta .dot-sep { opacity: .5; }
+.card-snippet {
+  margin-top: 10px; padding-top: 9px; border-top: 1px solid #e8e4df;
+  font-size: 13px; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.card-snippet.empty { color: #9a948d; }
 
 /* SCREEN 2: hero */
 .restaurant-hero {
@@ -326,19 +323,8 @@ h1, h2, h3, p { margin: 0; }
 }
 :focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 
-.restaurant-list::-webkit-scrollbar { height: 6px; }
-.restaurant-list::-webkit-scrollbar-track { background: transparent; }
-.restaurant-list::-webkit-scrollbar-thumb { background: #ded8d2; border-radius: 99px; }
-
-@media (min-width: 880px) {
-  .restaurant-list {
-    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 11px; overflow: visible; padding-bottom: 4px;
-  }
-  .restaurant-card { flex: none; width: 100%; }
-  .card-body { padding: 11px 12px 13px; gap: 4px; }
-  .card-title { font-size: 15px; }
-  .card-cuisine, .card-meta { font-size: 12px; }
+@media (max-width: 900px) {
+  .restaurant-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 16px; }
 }
 
 @media (max-width: 560px) {
@@ -347,12 +333,11 @@ h1, h2, h3, p { margin: 0; }
   .appbar-inner { padding: 10px 12px; }
   .brand-text { font-size: 16px; }
   .home-head h1 { font-size: 23px; }
-  .restaurant-list { gap: 11px; }
-  .restaurant-card { flex: 0 0 80vw; width: 80vw; }
+  .home-filters { width: 100%; }
+  .home-filters select, .filter-toggle { flex: 1; padding: 7px 9px; font-size: 12px; }
+  .restaurant-grid { grid-template-columns: 1fr; gap: 20px; }
   .restaurant-hero { margin: -16px -12px 0; height: 230px; }
   .hero-content h1 { font-size: 22px; }
-  .card-body { padding: 12px 13px 14px; }
-  .card-title { font-size: 16px; }
   .menu-item { gap: 10px; padding: 10px; }
   .menu-thumb { width: 84px; height: 84px; }
   .menu-name { font-size: 14px; }

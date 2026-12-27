@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280">
+  <rect width="400" height="280" fill="#d94b48"/>
+  <circle cx="200" cy="172" r="120" fill="#fff"/>
+  <circle cx="200" cy="172" r="108" fill="#fffaf3"/>
+  <!-- sambar bowl -->
+  <circle cx="150" cy="118" r="34" fill="#e3732c"/>
+  <circle cx="150" cy="118" r="27" fill="#d45f20"/>
+  <circle cx="140" cy="112" r="4" fill="#f7c66a"/><circle cx="160" cy="124" r="4" fill="#3f8a4b"/>
+  <!-- chutney bowls -->
+  <circle cx="268" cy="120" r="24" fill="#4f9e5c"/><circle cx="268" cy="120" r="18" fill="#3f8a4b"/>
+  <circle cx="290" cy="164" r="22" fill="#e47b36"/><circle cx="290" cy="164" r="16" fill="#cf5f22"/>
+  <!-- crisp dosa -->
+  <path d="M120 224c22-70 68-112 132-118 16-2 24 8 18 24-18 50-72 94-132 108-16 4-24-2-18-14z" fill="#e8b45c" stroke="#cc963e" stroke-width="3"/>
+  <path d="M142 216c24-52 62-86 108-96" fill="none" stroke="#f6d593" stroke-width="5" stroke-linecap="round"/>
+  <path d="M160 218c22-38 50-64 84-74" fill="none" stroke="#d49e46" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+</svg>

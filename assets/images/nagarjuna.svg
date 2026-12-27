@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280">
+  <rect width="400" height="280" fill="#f2b53b"/>
+  <circle cx="200" cy="172" r="120" fill="#fff"/>
+  <circle cx="200" cy="172" r="108" fill="#fff8ee"/>
+  <!-- rice mound -->
+  <path d="M112 176c0-34 26-58 58-58s58 24 58 58c0 18-26 30-58 30s-58-12-58-30z" fill="#fffdf8" stroke="#eee4d4" stroke-width="3"/>
+  <!-- curry bowl -->
+  <circle cx="246" cy="158" r="54" fill="#d96b32"/>
+  <circle cx="246" cy="158" r="46" fill="#c94f28"/>
+  <path d="M214 162c12-14 30-14 42-4s26 8 34-4" fill="none" stroke="#ffe7c2" stroke-width="5" stroke-linecap="round" opacity=".85"/>
+  <circle cx="228" cy="140" r="6" fill="#e9a24a"/><circle cx="264" cy="174" r="7" fill="#e9a24a"/>
+  <circle cx="258" cy="138" r="4" fill="#3f8a4b"/><circle cx="230" cy="178" r="4" fill="#3f8a4b"/>
+  <!-- naan -->
+  <path d="M130 222c18-18 52-22 76-10 14 7 16 20 4 27-20 12-58 10-76-2-7-5-8-10-4-15z" fill="#e9c48a" stroke="#d5a567" stroke-width="3"/>
+  <circle cx="160" cy="222" r="3" fill="#c98f4e"/><circle cx="184" cy="228" r="3" fill="#c98f4e"/>
+</svg>

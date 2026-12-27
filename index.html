@@ -7,7 +7,7 @@
   <meta name="description" content="Browse Bengaluru restaurants, explore their menus and read honest customer reviews." />
   <meta name="theme-color" content="#e23744" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e23744'/%3E%3Cpath d='M18 20h28v5H18zm0 10h28v5H18zm0 10h18v5H18z' fill='%23fff'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="/css/styles.css?v=7" />
+  <link rel="stylesheet" href="/css/styles.css?v=8" />
 </head>
 <body>
   <header class="appbar">
@@ -26,12 +26,24 @@
     <!-- SCREEN 1: Home (restaurant list) -->
     <section id="screen-home" class="screen" aria-label="Restaurants">
       <div class="home-head">
-        <p class="eyebrow">EXPLORE</p>
-        <h1>Bengaluru restaurants</h1>
-        <p class="subtitle">Good food, honest reviews. Tap a restaurant to see its menu and what diners say.</p>
+        <div>
+          <h1 id="places-title">5 places to eat</h1>
+          <p class="subtitle">Bengaluru · menus and honest diner reviews</p>
+        </div>
+        <div class="home-filters" aria-label="Filter restaurants">
+          <select id="area-filter" aria-label="Filter by area">
+            <option value="all">All areas</option>
+          </select>
+          <select id="sort-filter" aria-label="Sort restaurants">
+            <option value="rating">Best rated</option>
+            <option value="reviews">Most reviewed</option>
+            <option value="name">Name A–Z</option>
+          </select>
+          <button type="button" class="filter-toggle" id="rated-toggle" aria-pressed="false">Rated 4 and up</button>
+        </div>
       </div>
 
-      <div id="home-list" class="restaurant-list" aria-live="polite"></div>
+      <div id="home-list" class="restaurant-grid" aria-live="polite"></div>
 
       <footer class="footer">
         Zomato Lite · Sample data for five Bengaluru restaurants.
@@ -184,7 +196,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="/js/config.js?v=7"></script>
-  <script src="/js/app.js?v=7"></script>
+  <script src="/js/config.js?v=8"></script>
+  <script src="/js/app.js?v=8"></script>
 </body>
 </html>

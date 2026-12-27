@@ -4,11 +4,11 @@
 DELETE FROM restaurants WHERE id NOT IN (1, 2, 4, 5, 10);
 
 INSERT INTO restaurants (id, name, area, cuisine, delivery_minutes, image_url) VALUES
-  (1, 'Nagarjuna', 'Residency Road, Ashok Nagar', 'Andhra, North Indian', 30, 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=900&q=75'),
-  (2, 'Vidyarthi Bhavan', 'Gandhi Bazaar, Basavanagudi', 'South Indian, Dosa', 20, 'https://images.unsplash.com/photo-1630383249896-424e482df921?w=900&q=75'),
-  (4, 'Toit', '100 Feet Road, Indiranagar', 'Pizza, Continental, Brewpub', 35, 'https://images.pexels.com/photos/941861/pexels-photo-941861.jpeg?auto=compress&cs=tinysrgb&w=900'),
-  (5, 'Truffles', 'St. Marks Road, Ashok Nagar', 'Burgers, American, Desserts', 25, 'https://images.pexels.com/photos/1639557/pexels-photo-1639557.jpeg?auto=compress&cs=tinysrgb&w=900'),
-  (10, 'Karavalli', 'Residency Road, Bengaluru', 'Coastal, Seafood', 40, 'https://images.pexels.com/photos/262978/pexels-photo-262978.jpeg?auto=compress&cs=tinysrgb&w=900')
+  (1, 'Nagarjuna', 'Residency Road, Ashok Nagar', 'Andhra, North Indian', 30, '/images/nagarjuna.svg'),
+  (2, 'Vidyarthi Bhavan', 'Gandhi Bazaar, Basavanagudi', 'South Indian, Dosa', 20, '/images/vidyarthi-bhavan.svg'),
+  (4, 'Toit', '100 Feet Road, Indiranagar', 'Pizza, Continental, Brewpub', 35, '/images/toit.svg'),
+  (5, 'Truffles', 'St. Marks Road, Ashok Nagar', 'Burgers, American, Desserts', 25, '/images/truffles.svg'),
+  (10, 'Karavalli', 'Residency Road, Bengaluru', 'Coastal, Seafood', 40, '/images/karavalli.svg')
 ON CONFLICT (id) DO UPDATE SET
   name = EXCLUDED.name,
   area = EXCLUDED.area,
